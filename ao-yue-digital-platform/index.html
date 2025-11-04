@@ -1,0 +1,1225 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非遗鳌鱼灯数字化平台</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Three.js -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <!-- GSAP 动画库 -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.11.4/dist/gsap.min.js"></script>
+    <!-- 自定义 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#C62F2F', // 中国红
+                        secondary: '#D4AF37', // 金色
+                        accent: '#1A365D', // 深蓝色
+                        light: '#F7FAFC', // 白色
+                        dark: '#2D3748', // 深灰色
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .text-shadow-lg {
+                text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.5);
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #C62F2F 0%, #9F2222 100%);
+            }
+            .bg-gradient-secondary {
+                background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+            }
+            .bg-gradient-accent {
+                background: linear-gradient(135deg, #1A365D 0%, #2C5282 100%);
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light text-dark font-sans">
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white bg-opacity-95 shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="鳌鱼灯.png" alt="鳌鱼灯Logo" class="h-10 w-auto mr-3">
+                <h1 class="text-xl md:text-2xl font-bold text-primary">非遗鳌鱼灯数字化平台</h1>
+            </div>
+            <div class="hidden md:flex space-x-6">
+                <a href="#home" class="text-dark hover:text-primary transition-colors duration-300">首页</a>
+                <a href="#3d-exhibition" class="text-dark hover:text-primary transition-colors duration-300">3D展示</a>
+                <a href="#history" class="text-dark hover:text-primary transition-colors duration-300">历史文化</a>
+                <a href="#craftsmanship" class="text-dark hover:text-primary transition-colors duration-300">制作工艺</a>
+                <a href="#virtual-experience" class="text-dark hover:text-primary transition-colors duration-300">虚拟体验</a>
+                <a href="#ai-designer" class="text-dark hover:text-primary transition-colors duration-300">AI设计器</a>
+            </div>
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-dark focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute w-full">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+                <a href="#home" class="text-dark hover:text-primary transition-colors duration-300 py-2">首页</a>
+                <a href="#3d-exhibition" class="text-dark hover:text-primary transition-colors duration-300 py-2">3D展示</a>
+                <a href="#history" class="text-dark hover:text-primary transition-colors duration-300 py-2">历史文化</a>
+                <a href="#craftsmanship" class="text-dark hover:text-primary transition-colors duration-300 py-2">制作工艺</a>
+                <a href="#virtual-experience" class="text-dark hover:text-primary transition-colors duration-300 py-2">虚拟体验</a>
+                <a href="#ai-designer" class="text-dark hover:text-primary transition-colors duration-300 py-2">AI设计器</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页 Hero 区域 -->
+    <section id="home" class="pt-24 pb-16 md:pt-32 md:pb-24 bg-gradient-accent text-white">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-8 md:mb-0">
+                    <h1 class="text-3xl md:text-5xl font-bold mb-4 text-shadow-lg">鳌鱼灯：<br>穿越时空的非遗瑰宝</h1>
+                    <p class="text-lg md:text-xl mb-8 opacity-90">探索半山村鳌鱼灯的历史文化、制作工艺，体验传统与现代科技的完美融合。</p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#3d-exhibition" class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                            <i class="fa fa-cube mr-2"></i>3D展示
+                        </a>
+                        <a href="#ai-designer" class="bg-secondary hover:bg-opacity-90 text-dark font-bold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                            <i class="fa fa-magic mr-2"></i>AI设计器
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <div class="relative w-full max-w-md">
+                        <img src="鳌鱼灯.png" alt="鳌鱼灯" class="w-full h-auto rounded-lg shadow-2xl animate-float">
+                        <div class="absolute -top-4 -right-4 bg-primary text-white p-4 rounded-lg shadow-lg">
+                            <p class="text-lg font-bold">500+年历史</p>
+                            <p class="text-sm opacity-90">国家级非物质文化遗产</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 特色功能区 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl md:text-4xl font-bold text-center mb-12 text-primary">特色功能</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 3D展示 -->
+                <div class="bg-light rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <div class="h-48 bg-gradient-primary flex items-center justify-center">
+                        <i class="fa fa-cube text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">3D鳌鱼灯展示</h3>
+                        <p class="text-gray-600 mb-4">360°全方位展示鳌鱼灯细节，支持旋转、缩放和查看内部结构。</p>
+                        <a href="#3d-exhibition" class="text-primary hover:text-accent font-medium flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                <!-- 历史文化 -->
+                <div class="bg-light rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <div class="h-48 bg-gradient-secondary flex items-center justify-center">
+                        <i class="fa fa-book text-dark text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">历史文化介绍</h3>
+                        <p class="text-gray-600 mb-4">了解鳌鱼灯的起源、发展历程和深厚的文化内涵。</p>
+                        <a href="#history" class="text-primary hover:text-accent font-medium flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                <!-- 制作工艺 -->
+                <div class="bg-light rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <div class="h-48 bg-gradient-accent flex items-center justify-center">
+                        <i class="fa fa-cogs text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">制作工艺展示</h3>
+                        <p class="text-gray-600 mb-4">探索鳌鱼灯的制作流程，从选材到成品的全过程解析。</p>
+                        <a href="#craftsmanship" class="text-primary hover:text-accent font-medium flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                <!-- 虚拟体验 -->
+                <div class="bg-light rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <div class="h-48 bg-gradient-primary flex items-center justify-center">
+                        <i class="fa fa-gamepad text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">虚拟体验区</h3>
+                        <p class="text-gray-600 mb-4">通过交互式界面，模拟操作鳌鱼灯舞动，体验传统文化魅力。</p>
+                        <a href="#virtual-experience" class="text-primary hover:text-accent font-medium flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                <!-- AI设计器 -->
+                <div class="bg-light rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <div class="h-48 bg-gradient-secondary flex items-center justify-center">
+                        <i class="fa fa-magic text-dark text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">AI鳌鱼灯设计器</h3>
+                        <p class="text-gray-600 mb-4">使用AI技术，自定义鳌鱼灯的颜色、图案，创造属于你的非遗作品。</p>
+                        <a href="#ai-designer" class="text-primary hover:text-accent font-medium flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                <!-- 文化传承 -->
+                <div class="bg-light rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <div class="h-48 bg-gradient-accent flex items-center justify-center">
+                        <i class="fa fa-users text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">文化传承</h3>
+                        <p class="text-gray-600 mb-4">了解鳌鱼灯的传承现状，探索非遗保护与创新的未来。</p>
+                        <a href="#inheritance" class="text-primary hover:text-accent font-medium flex items-center">
+                            查看详情 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D展示区 -->
+    <section id="3d-exhibition" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl md:text-4xl font-bold text-center mb-4 text-primary">3D鳌鱼灯展示</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">360°全方位欣赏鳌鱼灯的精美细节，感受传统工艺与现代科技的完美结合。</p>
+            
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="flex flex-col md:flex-row">
+                    <div class="md:w-2/3">
+                        <div id="3d-container" class="w-full h-[500px] bg-gray-100 relative">
+                            <!-- 3D模型将在这里渲染 -->
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-primary mb-4"></div>
+                                    <p class="text-gray-600">加载中...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-1/3 p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary">半山鳌鱼灯</h3>
+                        <p class="text-gray-600 mb-6">鳌鱼寄吉祥之意，成为连故土、系新居的文化纽带，为半山厚植民俗根基。 </p>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-bold mb-2 text-accent">历史渊源</h4>
+                            <p class="text-gray-600 text-sm">半山村的鳌鱼灯历史，是一部生动的文化迁徙史。该项民俗并非本地原生，而是在清代末期，由从浙江仙居县迁入半山村的移民群体所引入。这些移民在定居的同时，也将故乡“闹鳌鱼灯”的祈福习俗携来，使之成为连接故土与新居的情感纽带。这项习俗在半山村落地生根，历经百余年传承，已从最初的移民文化印记，深度融合了本地的风土人情，演变为半山村自身最富代表性的文化标识与精神象征。</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-bold mb-2 text-accent">文化寓意</h4>
+                            <p class="text-gray-600 text-sm">鳌鱼灯以其独特的“龙头鱼身”造型为核心视觉符号，其设计灵感根植于中国古老的“鱼跃龙门”传说。这一造型深刻寓意着奋发向上、科甲登科、平步青云的美好愿景。在村民的日常生活中，鳌鱼灯更是驱邪纳福、祈求风调雨顺、国泰民安的祥瑞化身。每逢春节、元宵等传统佳节，村里举行的“闹鳌鱼灯”活动，锣鼓喧天，灯舞盘旋，不仅仅是热闹的民俗表演，更是全村人共同参与的一场盛大祈福仪式，凝聚着对和谐美满生活的集体向往。</p>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2">
+                            <button id="rotate-left" class="bg-gray-200 hover:bg-gray-300 text-dark py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-rotate-left"></i>
+                            </button>
+                            <button id="rotate-right" class="bg-gray-200 hover:bg-gray-300 text-dark py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-rotate-right"></i>
+                            </button>
+                            <button id="zoom-in" class="bg-gray-200 hover:bg-gray-300 text-dark py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-search-plus"></i>
+                            </button>
+                            <button id="zoom-out" class="bg-gray-200 hover:bg-gray-300 text-dark py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-search-minus"></i>
+                            </button>
+                            <button id="reset-view" class="bg-primary hover:bg-opacity-90 text-white py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-refresh"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 历史文化介绍 -->
+    <section id="history" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl md:text-4xl font-bold text-center mb-4 text-primary">历史文化介绍</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">探索鳌鱼灯的起源、发展历程和深厚的文化内涵。</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="bg-light rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 text-primary">历史渊源</h3>
+                    <div class="space-y-4">
+                        <p class="text-gray-600">半山村的鳌鱼灯历史，是一部生动的文化迁徙史。该项民俗并非本地原生，而是在清代末期，由从浙江仙居县迁入半山村的移民群体所引入。这些移民在定居的同时，也将故乡“闹鳌鱼灯”的祈福习俗携来，使之成为连接故土与新居的情感纽带。</p>
+                        <p class="text-gray-600">
+</p>
+                        <p class="text-gray-600">
+</p>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 text-primary">文化寓意</h3>
+                    <div class="space-y-4">
+                        <p class="text-gray-600">鳌鱼灯以其独特的“龙头鱼身”造型为核心视觉符号，其设计灵感根植于中国古老的“鱼跃龙门”传说。这一造型深刻寓意着奋发向上、科甲登科、平步青云的美好愿景。
+</p>
+                        <p class="text-gray-600">
+</p>
+                        <p class="text-gray-600">在村民的日常生活中，鳌鱼灯更是驱邪纳福、祈求风调雨顺、国泰民安的祥瑞化身。每逢春节、元宵等传统佳节，村里举行的“闹鳌鱼灯”活动，锣鼓喧天，灯舞盘旋，不仅仅是热闹的民俗表演，更是全村人共同参与的一场盛大祈福仪式，凝聚着对和谐美满生活的集体向往。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 时间轴 -->
+            <div class="relative">
+                <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-primary bg-opacity-30"></div>
+                
+                <div class="timeline-item left mb-12">
+                    <div class="timeline-content bg-light rounded-xl shadow-lg p-6 ml-auto mr-8 md:ml-0 md:mr-auto md:w-5/12">
+                        <h3 class="text-xl font-bold mb-2 text-primary">清末民初</h3>
+                        <p class="text-gray-600">起源与形成：从安徽传入，与百丈当地的竹文化、山村信仰相结合，形成了为节日和庙会增添喜庆气氛的民俗活动。</p>
+                    </div>
+                    <div class="timeline-dot absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-primary rounded-full border-4 border-white"></div>
+                </div>
+                
+                <div class="timeline-item right mb-12">
+                    <div class="timeline-content bg-light rounded-xl shadow-lg p-6 mr-auto ml-8 md:mr-0 md:ml-auto md:w-5/12">
+                        <h3 class="text-xl font-bold mb-2 text-primary">20世纪中后期</h3>
+                        <p class="text-gray-600">传承低谷：因社会变迁等因素，活动一度中断数十年，技艺濒临失传。</p>
+                    </div>
+                    <div class="timeline-dot absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-primary rounded-full border-4 border-white"></div>
+                </div>
+                
+                <div class="timeline-item left mb-12">
+                    <div class="timeline-content bg-light rounded-xl shadow-lg p-6 ml-auto mr-8 md:ml-0 md:mr-auto md:w-5/12">
+                        <h3 class="text-xl font-bold mb-2 text-primary">21世纪初（约2008年）</h3>
+                        <p class="text-gray-600">挖掘与恢复：在余杭区及百丈镇文化站的挖掘与扶持下，半山村老艺人恢复制作技艺和舞蹈套路，使鳌鱼灯重放光彩。</p>
+                    </div>
+                    <div class="timeline-dot absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-primary rounded-full border-4 border-white"></div>
+                </div>
+                
+                <div class="timeline-item right mb-12">
+                    <div class="timeline-content bg-light rounded-xl shadow-lg p-6 mr-auto ml-8 md:mr-0 md:ml-auto md:w-5/12">
+                        <h3 class="text-xl font-bold mb-2 text-primary">2018年 </h3>
+                        <p class="text-gray-600">入选区级非遗：“百丈鳌鱼灯”被正式列入第七批余杭区非物质文化遗产代表性项目名录。</p>
+                    </div>
+                    <div class="timeline-dot absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-primary rounded-full border-4 border-white"></div>
+                </div>
+                
+                <div class="timeline-item left">
+                    <div class="timeline-content bg-light rounded-xl shadow-lg p-6 ml-auto mr-8 md:ml-0 md:mr-auto md:w-5/12">
+                        <h3 class="text-xl font-bold mb-2 text-primary">21世纪至今</h3>
+                        <p class="text-gray-600">活态传承与创新： 
+1.节日展示：成为百丈镇“新年” 、“国庆”等节庆活动的固定表演项目。 
+2.文旅融合：作为特色文化名片，在各类旅游推广活动中展示，并接受媒体采访报道，知名度提升。</p>
+                    </div>
+                    <div class="timeline-dot absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-primary rounded-full border-4 border-white"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 制作工艺展示 -->
+    <section id="craftsmanship" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl md:text-4xl font-bold text-center mb-4 text-primary">制作工艺展示</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">探索鳌鱼灯的制作流程，从选材到成品的全过程解析。</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <img src="扎骨架.png" alt="鳌鱼灯骨架" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">第一步：扎骨架</h3>
+                        <p class="text-gray-600">使用竹篾和铁丝扎成鳌鱼灯的头形和尾形骨架，装上木棍把手。这是整个制作过程中最关键的一步，决定了鳌鱼灯的整体形态。</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <img src="裱糊.png" alt="鳌鱼灯裱糊" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">第二步：裱糊</h3>
+                        <p class="text-gray-600">用各色纸剪花贴糊在骨架上，然后分别以淡蓝、粉红、绛紫、橙黄等彩布做成筒状形将头尾连接起来。</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/image/e1eb77e5563e057db94d82becd195b77~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1777468217&amp;x-signature=3%2FRmmXjHLsmr3EqMKz3Tf298UxE%3D" alt="鳌鱼灯彩绘" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">第三步：彩绘</h3>
+                        <p class="text-gray-600">在裱糊好的鳌鱼灯上进行彩绘，绘制鱼鳞、吉祥图案和文字，点睛提神，使鳌鱼灯栩栩如生。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+                <h3 class="text-xl font-bold mb-6 text-primary">制作材料</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="flex items-start">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-tree text-primary text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-1 text-accent">竹篾</h4>
+                            <p class="text-gray-600 text-sm">精选本地生长的“优质毛竹”。竹材坚韧、富有弹性。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-scissors text-primary text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-1 text-accent">彩纸</h4>
+                            <p class="text-gray-600 text-sm">用于剪花贴糊，增添鳌鱼灯的色彩和装饰效果。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-paint-brush text-primary text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-1 text-accent">颜料</h4>
+                            <p class="text-gray-600 text-sm">用于彩绘，使鳌鱼灯更加鲜艳夺目，沿用色彩鲜艳持久的传统矿物颜料。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-lg mr-4">
+                            <i class="fa fa-wrench text-primary text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-1 text-accent">LED灯</h4>
+                            <p class="text-gray-600 text-sm">灯内光源也已从早期的蜡烛，普遍升级为安全环保的LED灯。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 虚拟体验区 -->
+    <section id="virtual-experience" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl md:text-4xl font-bold text-center mb-4 text-primary">虚拟体验区</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">通过交互式界面，模拟操作鳌鱼灯舞动，体验传统文化魅力。</p>
+            
+            <div class="bg-light rounded-xl shadow-lg overflow-hidden">
+                <div class="flex flex-col md:flex-row">
+                    <div class="md:w-2/3">
+                        <div id="experience-container" class="w-full h-[500px] bg-gray-100 relative overflow-hidden">
+                            <!-- 虚拟体验区域 -->
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-primary mb-4"></div>
+                                    <p class="text-gray-600">加载中...</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 操作提示 -->
+                            <div class="absolute bottom-4 left-4 bg-black bg-opacity-50 text-white p-3 rounded-lg">
+                                <p class="text-sm mb-2">操作提示：</p>
+                                <ul class="text-xs space-y-1">
+                                    <li><i class="fa fa-mouse-pointer mr-1"></i> 鼠标拖动：控制鳌鱼灯移动</li>
+                                    <li><i class="fa fa-arrows mr-1"></i> 空格键：切换动作</li>
+                                    <li><i class="fa fa-volume-up mr-1"></i> M键：开关音效</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-1/3 p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary">鳌鱼灯舞动体验</h3>
+                        <p class="text-gray-600 mb-6">鳌鱼灯表演有团龙、会圈、踩四门、踏之字、举龙、打龙、步桩、传龙、戏珠等环节，演绎了麒麟、狮子、鲤鱼、黄龙在寻龙门、戏龙门、跳龙门过程中的神话故事。</p>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-bold mb-2 text-accent">表演形式</h4>
+                            <p class="text-gray-600 text-sm">由8个青壮后生掌节，鳌鱼与麒麟结对，狮子与黄龙成双，按照踩四门、打龙、织壁、步桩、跳龙门的程式完成整套动作，相互追逐嬉闹，腾跃翻滚。耍灯时，配有锣鼓和唢呐伴奏。</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-bold mb-2 text-accent">舞蹈特点</h4>
+                            <p class="text-gray-600 text-sm">舞灯艺人踏着节奏起舞，起伏有致，快慢相宜，时而疾风骤雨，时而风平浪静，时而猛虎下山，时而轻巧灵动，节奏明快，气势恢宏，艺术感染力较强。</p>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2">
+                            <button id="play-music" class="bg-primary hover:bg-opacity-90 text-white py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-play mr-1"></i> 播放音乐
+                            </button>
+                            <button id="change-action" class="bg-accent hover:bg-opacity-90 text-white py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-refresh mr-1"></i> 切换动作
+                            </button>
+                            <button id="reset-experience" class="bg-gray-200 hover:bg-gray-300 text-dark py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-refresh mr-1"></i> 重置
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+        <!-- AI设计器 -->
+    <section id="ai-designer" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl md:text-4xl font-bold text-center mb-4 text-primary">AI鳌鱼灯设计器</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">使用AI技术，自定义鳌鱼灯的颜色、图案，创造属于你的非遗作品。</p>
+            
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="flex flex-col md:flex-row">
+                    <div class="md:w-1/2 p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary">设计控制面板</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">鳌鱼灯类型</label>
+                            <div class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50">
+                                <span>半山鳌鱼灯</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">选择主色调</label>
+                            <div class="grid grid-cols-5 gap-2">
+                                <button class="color-option w-full h-10 bg-red-600 rounded-lg border-2 border-transparent hover:border-primary transition-colors duration-300" data-color="#C62F2F"></button>
+                                <button class="color-option w-full h-10 bg-blue-600 rounded-lg border-2 border-transparent hover:border-primary transition-colors duration-300" data-color="#2563EB"></button>
+                                <button class="color-option w-full h-10 bg-green-600 rounded-lg border-2 border-transparent hover:border-primary transition-colors duration-300" data-color="#16A34A"></button>
+                                <button class="color-option w-full h-10 bg-yellow-500 rounded-lg border-2 border-transparent hover:border-primary transition-colors duration-300" data-color="#EAB308"></button>
+                                <button class="color-option w-full h-10 bg-purple-600 rounded-lg border-2 border-transparent hover:border-primary transition-colors duration-300" data-color="#9333EA"></button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">选择图案风格</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button class="pattern-option w-full h-16 bg-gray-200 rounded-lg border-2 border-transparent hover:border-primary transition-colors duration-300 flex items-center justify-center" data-pattern="traditional">
+                                    <i class="fa fa-paint-brush text-gray-600 text-2xl"></i>
+                                </button>
+                                <button class="pattern-option w-full h-16 bg-gray-200 rounded-lg border-2 border-transparent hover:border-primary transition-colors duration-300 flex items-center justify-center" data-pattern="modern">
+                                    <i class="fa fa-diamond text-gray-600 text-2xl"></i>
+                                </button>
+                                <button class="pattern-option w-full h-16 bg-gray-200 rounded-lg border-2 border-transparent hover:border-primary transition-colors duration-300 flex items-center justify-center" data-pattern="abstract">
+                                    <i class="fa fa-random text-gray-600 text-2xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">自定义文字</label>
+                            <input type="text" id="custom-text" placeholder="输入吉祥文字（如：吉祥如意）" class="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2">
+                            <button id="generate-design" class="bg-primary hover:bg-opacity-90 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                                <i class="fa fa-magic mr-2"></i>生成设计
+                            </button>
+                            <button id="save-design" class="bg-accent hover:bg-opacity-90 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                                <i class="fa fa-download mr-2"></i>保存设计
+                            </button>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <div id="design-preview" class="w-full h-[500px] bg-gray-100 flex items-center justify-center relative">
+                            <!-- 设计预览区域 -->
+                            <div class="text-center">
+                                <img src="鳌鱼灯.png" alt="鳌鱼灯设计预览" class="w-64 h-auto mb-4">
+                                <p class="text-gray-600">请在左侧选择设计参数，然后点击"生成设计"按钮</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 文化传承 -->
+    <section id="inheritance" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl md:text-4xl font-bold text-center mb-4 text-primary">文化传承</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">了解鳌鱼灯的传承现状，探索非遗保护与创新的未来。</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="bg-light rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 text-primary">传承现状</h3>
+                    <div class="space-y-4">
+                        <p class="text-gray-600">目前，鳌鱼灯的传承呈现出机遇与挑战并存的局面。</p>
+                        <p class="text-gray-600">积极的一面是，村集体已成立了鳌鱼灯协会，组建了一支35人的标准表演队伍，并定期开展培训与演出，保持着技艺的活态传承。</p>
+                        <p class="text-gray-600">然而，挑战依然严峻：核心制作技艺掌握在少数高龄传承人手中，老龄化问题突出；年轻一代因工艺繁琐、学习周期长且短期内经济回报不高，学习意愿薄弱，导致传承断层风险加剧。</p>
+                        <p class="text-gray-600">此外，表演场景多局限于传统节庆，常态化展示与体验机制不足，限制了其文化影响力与价值转化能力。</p>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 text-primary">保护措施</h3>
+                    <div class="space-y-4">
+                        <p class="text-gray-600">为系统性保护与活化这项非遗，多方协力构建了综合性的保护网络：</p>
+                        <p class="text-gray-600" style="text-align: left;">1.  政策与法律保障：严格遵循《中华人民共和国非物质文化遗产法》，并积极融入浙江省“千万工程”升级计划，争取余杭区对非遗传承基地数字化改造、乡创空间建设的专项补贴。
+                        <p class="text-gray-600">2.  创新传承机制：与半山村小学合作开发“灯舞童谣”非遗课程，编写校本教材，并建立传承人考核激励机制，特别注重培养青年传承人和提高女性参与比例。</p>
+                        <p class="text-gray-600">3.  数字化赋能：建设“半山非遗云工坊”小程序，整合历史、工艺、阵图等资料，利用VR/3D技术搭建线上展厅，实现线上展览、教学、预约与互动，打破时空限制。</p>
+                        <p class="text-gray-600">4.  五位一体协同：形成“政府引导、村落统筹、青年团队运营、传承人赋能、市场合作”的联动机制，共同推动鳌鱼灯从静态保护走向活态传承与创新发展。</p>
+                        <p class="text-gray-600">
+</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-accent text-white rounded-xl shadow-lg p-6 md:p-8">
+                <h3 class="text-xl font-bold mb-6 text-center">加入我们，传承非遗</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white bg-opacity-10 p-6 rounded-lg backdrop-blur-sm">
+                        <div class="flex items-center justify-center mb-4">
+                            <i class="fa fa-users text-4xl text-secondary"></i>
+                        </div>
+                        <h4 class="text-lg font-bold mb-2 text-center">志愿者招募</h4>
+                        <p class="text-center text-sm opacity-90">加入我们的志愿者团队，参与鳌鱼灯文化的保护和传承工作。</p>
+                        <div class="text-center mt-4">
+                            <a href="#" class="inline-block bg-secondary hover:bg-opacity-90 text-dark font-bold py-2 px-4 rounded-lg transition-colors duration-300">
+                                立即报名
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white bg-opacity-10 p-6 rounded-lg backdrop-blur-sm">
+                        <div class="flex items-center justify-center mb-4">
+                            <i class="fa fa-graduation-cap text-4xl text-secondary"></i>
+                        </div>
+                        <h4 class="text-lg font-bold mb-2 text-center">传习班</h4>
+                        <p class="text-center text-sm opacity-90">参加鳌鱼灯制作和表演培训班，学习传统工艺和舞蹈技巧。</p>
+                        <div class="text-center mt-4">
+                            <a href="#" class="inline-block bg-secondary hover:bg-opacity-90 text-dark font-bold py-2 px-4 rounded-lg transition-colors duration-300">
+                                了解详情
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white bg-opacity-10 p-6 rounded-lg backdrop-blur-sm">
+                        <div class="flex items-center justify-center mb-4">
+                            <i class="fa fa-hand-holding-heart text-4xl text-secondary"></i>
+                        </div>
+                        <h4 class="text-lg font-bold mb-2 text-center">捐赠支持</h4>
+                        <p class="text-center text-sm opacity-90">通过捐赠支持鳌鱼灯文化的保护和传承工作。</p>
+                        <div class="text-center mt-4">
+                            <a href="#" class="inline-block bg-secondary hover:bg-opacity-90 text-dark font-bold py-2 px-4 rounded-lg transition-colors duration-300">
+                                捐赠支持
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-secondary">关于我们</h3>
+                    <p class="text-gray-400 text-sm">非遗鳌鱼灯数字化平台致力于通过现代科技手段，保护、传承和创新鳌鱼灯这一非物质文化遗产，让更多人了解和喜爱传统文化。</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-secondary">快速链接</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors duration-300">首页</a></li>
+                        <li><a href="#3d-exhibition" class="text-gray-400 hover:text-white transition-colors duration-300">3D展示</a></li>
+                        <li><a href="#history" class="text-gray-400 hover:text-white transition-colors duration-300">历史文化</a></li>
+                        <li><a href="#craftsmanship" class="text-gray-400 hover:text-white transition-colors duration-300">制作工艺</a></li>
+                        <li><a href="#virtual-experience" class="text-gray-400 hover:text-white transition-colors duration-300">虚拟体验</a></li>
+                        <li><a href="#ai-designer" class="text-gray-400 hover:text-white transition-colors duration-300">AI设计器</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-secondary">联系我们</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center">
+                            <i class="fa fa-map-marker text-secondary mr-2"></i>
+                            <span class="text-gray-400">浙江省杭州市半山村</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-phone text-secondary mr-2"></i>
+                            <span class="text-gray-400">+86 123 4567 8901</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope text-secondary mr-2"></i>
+                            <span class="text-gray-400">待</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-secondary">关注我们</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="bg-gray-800 hover:bg-primary w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300">
+                            <i class="fa fa-weixin"></i>
+                        </a>
+                        <a href="#" class="bg-gray-800 hover:bg-primary w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="bg-gray-800 hover:bg-primary w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300">
+                            <i class="fa fa-youtube-play"></i>
+                        </a>
+                        <a href="#" class="bg-gray-800 hover:bg-primary w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-sm text-gray-400 mb-2">订阅我们的新闻通讯</p>
+                        <div class="flex">
+                            <input type="email" placeholder="您的邮箱地址" class="bg-gray-800 text-white p-2 rounded-l-lg focus:outline-none flex-1 text-sm">
+                            <button class="bg-primary hover:bg-opacity-90 text-white p-2 rounded-r-lg transition-colors duration-300">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm mb-4 md:mb-0">© 2025 非遗鳌鱼灯数字化平台. 保留所有权利.</p>
+                <div class="flex space-x-4 text-sm">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">隐私政策</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">使用条款</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">网站地图</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动端菜单切换
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // 如果是移动端，点击后关闭菜单
+                    const mobileMenu = document.getElementById('mobile-menu');
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                }
+            });
+        });
+        
+        // 3D模型展示
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化Three.js场景
+            const container = document.getElementById('3d-container');
+            
+            // 创建场景
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf1f1f1);
+            
+            // 创建相机
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 5;
+            
+            // 创建渲染器
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+            
+            // 添加环境光
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            // 添加定向光
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            // 创建一个简单的鳌鱼灯模型（实际项目中应该加载真实的3D模型）
+            const geometry = new THREE.SphereGeometry(2, 32, 32);
+            const material = new THREE.MeshStandardMaterial({ 
+                color: 0xc62f2f,
+                metalness: 0.3,
+                roughness: 0.7
+            });
+            const sphere = new THREE.Mesh(geometry, material);
+            scene.add(sphere);
+            
+            // 添加眼睛
+            const eyeGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff });
+            
+            const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            leftEye.position.set(-0.5, 0.5, 1.9);
+            sphere.add(leftEye);
+            
+            const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            rightEye.position.set(0.5, 0.5, 1.9);
+            sphere.add(rightEye);
+            
+            // 添加眼球
+            const pupilGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+            const pupilMaterial = new THREE.MeshStandardMaterial({ color: 0x000000 });
+            
+            const leftPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+            leftPupil.position.set(-0.5, 0.5, 2.0);
+            sphere.add(leftPupil);
+            
+            const rightPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+            rightPupil.position.set(0.5, 0.5, 2.0);
+            sphere.add(rightPupil);
+            
+            // 添加鱼鳍
+            const finGeometry = new THREE.BoxGeometry(0.2, 1, 0.5);
+            const finMaterial = new THREE.MeshStandardMaterial({ color: 0xc62f2f });
+            
+            const topFin = new THREE.Mesh(finGeometry, finMaterial);
+            topFin.position.set(0, 1.2, 0);
+            sphere.add(topFin);
+            
+            const bottomFin = new THREE.Mesh(finGeometry, finMaterial);
+            bottomFin.position.set(0, -1.2, 0);
+            sphere.add(bottomFin);
+            
+            // 添加鱼尾
+            const tailGeometry = new THREE.ConeGeometry(0.8, 2, 32);
+            const tailMaterial = new THREE.MeshStandardMaterial({ color: 0xc62f2f });
+            const tail = new THREE.Mesh(tailGeometry, tailMaterial);
+            tail.position.set(0, 0, -2);
+            tail.rotation.x = Math.PI;
+            sphere.add(tail);
+            
+            // 添加控制器
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // 动画循环
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // 更新控制器
+                controls.update();
+                
+                // 旋转模型
+                sphere.rotation.y += 0.005;
+                
+                // 渲染场景
+                renderer.render(scene, camera);
+            }
+            
+            // 开始动画
+            animate();
+            
+            // 响应窗口大小变化
+            window.addEventListener('resize', function() {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+            
+            // 控制按钮功能
+            document.getElementById('rotate-left').addEventListener('click', function() {
+                sphere.rotation.y -= Math.PI / 4;
+            });
+            
+            document.getElementById('rotate-right').addEventListener('click', function() {
+                sphere.rotation.y += Math.PI / 4;
+            });
+            
+            document.getElementById('zoom-in').addEventListener('click', function() {
+                camera.position.z = Math.max(camera.position.z - 0.5, 2);
+            });
+            
+            document.getElementById('zoom-out').addEventListener('click', function() {
+                camera.position.z = Math.min(camera.position.z + 0.5, 10);
+            });
+            
+            document.getElementById('reset-view').addEventListener('click', function() {
+                camera.position.set(0, 0, 5);
+                sphere.rotation.set(0, 0, 0);
+                controls.reset();
+            });
+            
+            // 虚拟体验区
+            const experienceContainer = document.getElementById('experience-container');
+            
+            // 创建体验区场景
+            const experienceScene = new THREE.Scene();
+            experienceScene.background = new THREE.Color(0xf1f1f1);
+            
+            // 创建体验区相机
+            const experienceCamera = new THREE.PerspectiveCamera(75, experienceContainer.clientWidth / experienceContainer.clientHeight, 0.1, 1000);
+            experienceCamera.position.z = 5;
+            
+            // 创建体验区渲染器
+            const experienceRenderer = new THREE.WebGLRenderer({ antialias: true });
+            experienceRenderer.setSize(experienceContainer.clientWidth, experienceContainer.clientHeight);
+            experienceContainer.innerHTML = '';
+            experienceContainer.appendChild(experienceRenderer.domElement);
+            
+            // 添加体验区环境光
+            const experienceAmbientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            experienceScene.add(experienceAmbientLight);
+            
+            // 添加体验区定向光
+            const experienceDirectionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            experienceDirectionalLight.position.set(1, 1, 1);
+            experienceScene.add(experienceDirectionalLight);
+            
+            // 创建体验区鳌鱼灯模型
+            const experienceGeometry = new THREE.SphereGeometry(1, 32, 32);
+            const experienceMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0xc62f2f,
+                metalness: 0.3,
+                roughness: 0.7
+            });
+            const experienceSphere = new THREE.Mesh(experienceGeometry, experienceMaterial);
+            experienceScene.add(experienceSphere);
+            
+            // 添加体验区眼睛
+            const experienceEyeGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+            const experienceEyeMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff });
+            
+            const experienceLeftEye = new THREE.Mesh(experienceEyeGeometry, experienceEyeMaterial);
+            experienceLeftEye.position.set(-0.3, 0.3, 0.95);
+            experienceSphere.add(experienceLeftEye);
+            
+            const experienceRightEye = new THREE.Mesh(experienceEyeGeometry, experienceEyeMaterial);
+            experienceRightEye.position.set(0.3, 0.3, 0.95);
+            experienceSphere.add(experienceRightEye);
+            
+            // 添加体验区眼球
+            const experiencePupilGeometry = new THREE.SphereGeometry(0.05, 16, 16);
+            const experiencePupilMaterial = new THREE.MeshStandardMaterial({ color: 0x000000 });
+            
+            const experienceLeftPupil = new THREE.Mesh(experiencePupilGeometry, experiencePupilMaterial);
+            experienceLeftPupil.position.set(-0.3, 0.3, 1.0);
+            experienceSphere.add(experienceLeftPupil);
+            
+            const experienceRightPupil = new THREE.Mesh(experiencePupilGeometry, experiencePupilMaterial);
+            experienceRightPupil.position.set(0.3, 0.3, 1.0);
+            experienceSphere.add(experienceRightPupil);
+            
+            // 添加体验区鱼鳍
+            const experienceFinGeometry = new THREE.BoxGeometry(0.1, 0.5, 0.25);
+            const experienceFinMaterial = new THREE.MeshStandardMaterial({ color: 0xc62f2f });
+            
+            const experienceTopFin = new THREE.Mesh(experienceFinGeometry, experienceFinMaterial);
+            experienceTopFin.position.set(0, 0.6, 0);
+            experienceSphere.add(experienceTopFin);
+            
+            const experienceBottomFin = new THREE.Mesh(experienceFinGeometry, experienceFinMaterial);
+            experienceBottomFin.position.set(0, -0.6, 0);
+            experienceSphere.add(experienceBottomFin);
+            
+            // 添加体验区鱼尾
+            const experienceTailGeometry = new THREE.ConeGeometry(0.4, 1, 32);
+            const experienceTailMaterial = new THREE.MeshStandardMaterial({ color: 0xc62f2f });
+            const experienceTail = new THREE.Mesh(experienceTailGeometry, experienceTailMaterial);
+            experienceTail.position.set(0, 0, -1);
+            experienceTail.rotation.x = Math.PI;
+            experienceSphere.add(experienceTail);
+            
+            // 体验区动画
+            let experienceAnimationFrame;
+            let isMusicPlaying = false;
+            let currentAction = 'swim';
+            
+            function experienceAnimate() {
+                experienceAnimationFrame = requestAnimationFrame(experienceAnimate);
+                
+                // 根据当前动作执行不同的动画
+                if (currentAction === 'swim') {
+                    experienceSphere.rotation.y += 0.02;
+                    experienceSphere.position.y = Math.sin(Date.now() * 0.001) * 0.5;
+                } else if (currentAction === 'jump') {
+                    experienceSphere.position.y = Math.sin(Date.now() * 0.005) * 1.5;
+                } else if (currentAction === 'dance') {
+                    experienceSphere.rotation.y += 0.03;
+                    experienceSphere.rotation.x = Math.sin(Date.now() * 0.003) * 0.3;
+                }
+                
+                // 渲染场景
+                experienceRenderer.render(experienceScene, experienceCamera);
+            }
+            
+            // 开始体验区动画
+            experienceAnimate();
+            
+            // 响应体验区窗口大小变化
+            window.addEventListener('resize', function() {
+                experienceCamera.aspect = experienceContainer.clientWidth / experienceContainer.clientHeight;
+                experienceCamera.updateProjectionMatrix();
+                experienceRenderer.setSize(experienceContainer.clientWidth, experienceContainer.clientHeight);
+            });
+            
+            // 体验区控制按钮功能
+            document.getElementById('play-music').addEventListener('click', function() {
+                isMusicPlaying = !isMusicPlaying;
+                this.innerHTML = isMusicPlaying ? '<i class="fa fa-stop mr-1"></i> 停止音乐' : '<i class="fa fa-play mr-1"></i> 播放音乐';
+                
+                // 实际项目中应该播放真实的音乐
+                if (isMusicPlaying) {
+                    console.log('播放音乐');
+                } else {
+                    console.log('停止音乐');
+                }
+            });
+            
+            document.getElementById('change-action').addEventListener('click', function() {
+                const actions = ['swim', 'jump', 'dance'];
+                const currentIndex = actions.indexOf(currentAction);
+                currentAction = actions[(currentIndex + 1) % actions.length];
+                
+                // 更新按钮文本
+                let actionText = '游泳';
+                if (currentAction === 'jump') {
+                    actionText = '跳跃';
+                } else if (currentAction === 'dance') {
+                    actionText = '舞蹈';
+                }
+                
+                this.innerHTML = `<i class="fa fa-refresh mr-1"></i> 切换动作 (当前: ${actionText})`;
+            });
+            
+            document.getElementById('reset-experience').addEventListener('click', function() {
+                experienceSphere.position.set(0, 0, 0);
+                experienceSphere.rotation.set(0, 0, 0);
+                currentAction = 'swim';
+                document.getElementById('change-action').innerHTML = '<i class="fa fa-refresh mr-1"></i> 切换动作';
+            });
+            
+            // 体验区鼠标交互
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            
+            experienceContainer.addEventListener('mousedown', function(e) {
+                isDragging = true;
+            });
+            
+            experienceContainer.addEventListener('mouseup', function(e) {
+                isDragging = false;
+            });
+            
+            experienceContainer.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                
+                const deltaMove = {
+                    x: e.offsetX - previousMousePosition.x,
+                    y: e.offsetY - previousMousePosition.y
+                };
+                
+                experienceSphere.position.x += deltaMove.x * 0.01;
+                experienceSphere.position.y -= deltaMove.y * 0.01;
+                
+                // 限制移动范围
+                experienceSphere.position.x = Math.max(-2, Math.min(2, experienceSphere.position.x));
+                experienceSphere.position.y = Math.max(-2, Math.min(2, experienceSphere.position.y));
+            });
+            
+            experienceContainer.addEventListener('mousemove', function(e) {
+                previousMousePosition = {
+                    x: e.offsetX,
+                    y: e.offsetY
+                };
+            });
+            
+            // 键盘控制
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space') {
+                    document.getElementById('change-action').click();
+                } else if (e.code === 'KeyM') {
+                    document.getElementById('play-music').click();
+                }
+            });
+            
+            // AI设计器
+            const designPreview = document.getElementById('design-preview');
+            let selectedColor = '#C62F2F';
+            let selectedPattern = 'traditional';
+            
+            // 颜色选择
+            document.querySelectorAll('.color-option').forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除其他按钮的选中状态
+                    document.querySelectorAll('.color-option').forEach(btn => {
+                        btn.classList.remove('border-primary');
+                    });
+                    
+                    // 添加当前按钮的选中状态
+                    this.classList.add('border-primary');
+                    
+                    // 保存选中的颜色
+                    selectedColor = this.getAttribute('data-color');
+                });
+            });
+            
+            // 图案选择
+            document.querySelectorAll('.pattern-option').forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除其他按钮的选中状态
+                    document.querySelectorAll('.pattern-option').forEach(btn => {
+                        btn.classList.remove('border-primary');
+                    });
+                    
+                    // 添加当前按钮的选中状态
+                    this.classList.add('border-primary');
+                    
+                    // 保存选中的图案
+                    selectedPattern = this.getAttribute('data-pattern');
+                });
+            });
+            
+            // 生成设计
+            document.getElementById('generate-design').addEventListener('click', function() {
+                const customText = document.getElementById('custom-text').value || '吉祥如意';
+                // 由于只保留半山鳌鱼灯，直接使用固定类型
+                const aoYueType = 'banshan';
+                
+                // 显示加载动画
+                designPreview.innerHTML = `
+                    <div class="text-center">
+                        <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-primary mb-4"></div>
+                        <p class="text-gray-600">生成中...</p>
+                    </div>
+                `;
+                
+                // 模拟AI生成过程
+                setTimeout(function() {
+                    // 根据选择的参数生成不同的设计
+                    // 半山鳌鱼灯的图片资源
+                    let designImage = '鳌鱼灯.png';
+        
+                    // 根据选择的参数生成不同的设计效果
+                    let patternClass = '';
+                    if (selectedPattern === 'modern') {
+                        patternClass = 'filter saturate(1.5)';
+                    } else if (selectedPattern === 'abstract') {
+                        patternClass = 'filter contrast(1.2)';
+                    }
+                    
+                    // 更新预览区域
+                    designPreview.innerHTML = `
+                        <div class="text-center">
+                            <div class="relative inline-block">
+                                <img src="${designImage}" alt="鳌鱼灯设计预览" class="w-64 h-auto mb-4" style="filter: hue-rotate(${hexToHsl(selectedColor).h}deg);">
+                                <div class="absolute bottom-4 left-0 right-0 text-center">
+                                    <p class="text-xl font-bold text-white text-shadow-lg">${customText}</p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <h4 class="font-bold text-primary">设计说明</h4>
+                                <p class="text-gray-600 text-sm mt-2">
+                                    这是一款半山风格的鳌鱼灯，
+                                    采用${selectedColor === '#C62F2F' ? '中国红' : selectedColor === '#2563EB' ? '蓝色' : selectedColor === '#16A34A' ? '绿色' : selectedColor === '#EAB308' ? '黄色' : '紫色'}为主色调，
+                                    ${selectedPattern === 'traditional' ? '传统' : selectedPattern === 'modern' ? '现代' : '抽象'}图案设计，
+                                    寓意${customText}。
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }, 1500);
+            });
+            
+            // 保存设计
+            document.getElementById('save-design').addEventListener('click', function() {
+                const designPreviewContent = designPreview.querySelector('img');
+                
+                if (designPreviewContent) {
+                    // 创建一个下载链接
+                    const link = document.createElement('a');
+                    link.href = designPreviewContent.src;
+                    link.download = '鳌鱼灯设计.png';
+                    link.click();
+                } else {
+                    alert('请先生成设计');
+                }
+            });
+            
+            // 辅助函数：将十六进制颜色转换为HSL
+            function hexToHsl(hex) {
+                // 移除#号
+                hex = hex.replace(/^#/, '');
+                
+                // 解析RGB值
+                const r = parseInt(hex.substring(0, 2), 16) / 255;
+                const g = parseInt(hex.substring(2, 4), 16) / 255;
+                const b = parseInt(hex.substring(4, 6), 16) / 255;
+                
+                // 计算HSL值
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                let h, s, l = (max + min) / 2;
+                
+                if (max === min) {
+                    h = s = 0; // 灰色
+                } else {
+                    const d = max - min;
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                    
+                    switch (max) {
+                        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                        case g: h = (b - r) / d + 2; break;
+                        case b: h = (r - g) / d + 4; break;
+                    }
+                    
+                    h /= 6;
+                }
+                
+                return {
+                    h: Math.round(h * 360),
+                    s: Math.round(s * 100),
+                    l: Math.round(l * 100)
+                };
+            }
+        });
+    </script>
+
+
+</body></html>
